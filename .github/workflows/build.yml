@@ -23,7 +23,7 @@ jobs:
       - name: Build APK
         run: |
           mv Main.py main.py || true
-          ~/.local/bin/buildozer android debug
+          yes | ~/.local/bin/buildozer android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
