@@ -1,4 +1,5 @@
 name: Build APK
+name: Build APK
 on: [push]
 jobs:
   build:
@@ -10,17 +11,20 @@ jobs:
           cp buildozer.spec/buildozer.spec ./buildozer.spec.fixed
           rm -rf buildozer.spec
           mv buildozer.spec.fixed buildozer.spec
-          ls -la
+          sed -i 's/^android.api.*/android.api = 33/' buildozer.spec || echo "android.api = 33" >> buildozer.spec
+          sed -i 's/^android.minapi.*/android.minapi = 21/' buildozer.spec || echo "android.minapi = 21" >> buildozer.spec
+          sed -i 's/^android.ndk.*/android.ndk = 25b/' buildozer.spec || echo "android.ndk = 25b" >> buildozer.spec
+          sed -i 's/^p4a.branch.*/p4a.branch = master/' buildozer.spec || echo "p4a.branch = master" >> buildozer.spec
           cat buildozer.spec
       - name: Install dependencies
         run: |
           sudo apt update
           sudo apt install -y python3-pip openjdk-17-jdk git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
-          pip install --user --upgrade "buildozer==1.4.0" "cython==0.29.36"
+          pip install --user --upgrade https://github.com/kivy/buildozer/archive/master.zip "cython==0.29.36"
       - name: Build APK
         run: |
           mv Main.py main.py || true
-          yes | ~/.local/bin/buildozer -v android debug
+          ~/.local/bin/buildozer android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
