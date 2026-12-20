@@ -10,13 +10,14 @@ jobs:
           cp buildozer.spec/buildozer.spec ./buildozer.spec.fixed
           rm -rf buildozer.spec
           mv buildozer.spec.fixed buildozer.spec
-          sed -i 's/^android.api.*/android.api = 34/' buildozer.spec || echo "android.api = 34" >> buildozer.spec
-          sed -i 's/^android.minapi.*/android.minapi = 21/' buildozer.spec || echo "android.minapi = 21" >> buildozer.spec
-          sed -i 's/^android.ndk.*/android.ndk = 25b/' buildozer.spec || echo "android.ndk = 25b" >> buildozer.spec
-          sed -i 's/^android.sdk.*/android.sdk = 34/' buildozer.spec || echo "android.sdk = 34" >> buildozer.spec
-          sed -i 's/^android.build_tools.*/android.build_tools = 34.0.0/' buildozer.spec || echo "android.build_tools = 34.0.0" >> buildozer.spec
-          sed -i 's/^p4a.branch.*/p4a.branch = master/' buildozer.spec || echo "p4a.branch = master" >> buildozer.spec
-          echo "android.accept_sdk_license = True" >> buildozer.spec
+          python3 -c "
+          import re
+          txt = open('buildozer.spec').read()
+          for k in ['android.api','android.minapi','android.ndk','android.sdk','android.build_tools','android.build_tools_version','p4a.branch']:
+              txt = re.sub(r'^#?\s*'+k+r'.*$', '', txt, flags=re.M)
+          txt += '\nandroid.api = 34\nandroid.minapi = 21\nandroid.ndk = 25b\nandroid.sdk = 34\nandroid.build_tools = 34.0.0\nandroid.build_tools_version = 34.0.0\np4a.branch = master\nandroid.accept_sdk_license = True\n'
+          open('buildozer.spec','w').write(txt)
+          "
           cat buildozer.spec
       - name: Install dependencies
         run: |
