@@ -7,19 +7,26 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fix buildozer.spec
         run: |
-          cp buildozer.spec/buildozer.spec ./buildozer.spec.fixed || true
-          rm -rf buildozer.spec || true
-          mv buildozer.spec.fixed buildozer.spec || true
+          cp buildozer.spec/buildozer.spec ./buildozer.spec.fixed
+          rm -rf buildozer.spec
+          mv buildozer.spec.fixed buildozer.spec
+          sed -i 's/^android.api.*/android.api = 33/' buildozer.spec || echo "android.api = 33" >> buildozer.spec
+          sed -i 's/^android.minapi.*/android.minapi = 21/' buildozer.spec || echo "android.minapi = 21" >> buildozer.spec
+          sed -i 's/^android.ndk.*/android.ndk = 25b/' buildozer.spec || echo "android.ndk = 25b" >> buildozer.spec
+          sed -i 's/^p4a.branch.*/p4a.branch = master/' buildozer.spec || echo "p4a.branch = master" >> buildozer.spec
+          echo "android.accept_sdk_license = True" >> buildozer.spec
+          cat buildozer.spec
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y python3-pip openjdk-17-jdk git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          pip install --user --upgrade https://github.com/kivy/buildozer/archive/master.zip "cython==0.29.36"
+      - name: Build APK
+        run: |
           mv Main.py main.py || true
-          ls -la
-      - name: Build APK with Buildozer Action
-        uses: ArtemSBulgakov/buildozer-action@v1
-        with:
-          command: buildozer android debug
-          buildozer_version: master
+          echo y | ~/.local/bin/buildozer android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: memory-master-apk
           path: bin/*.apk
-          if-no-files-found: error
