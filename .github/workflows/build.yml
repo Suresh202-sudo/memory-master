@@ -13,9 +13,10 @@ jobs:
           python3 -c "
           import re
           txt = open('buildozer.spec').read()
-          for k in ['android.api','android.minapi','android.ndk','android.sdk','android.build_tools','android.build_tools_version','p4a.branch']:
+          for k in ['android.api','android.minapi','android.ndk','android.sdk','android.build_tools','android.build_tools_version','p4a.branch','android.accept_sdk_license','requirements']:
               txt = re.sub(r'^#?\s*'+k+r'.*$', '', txt, flags=re.M)
-          txt += '\nandroid.api = 34\nandroid.minapi = 21\nandroid.ndk = 25b\nandroid.sdk = 34\nandroid.build_tools = 34.0.0\nandroid.build_tools_version = 34.0.0\np4a.branch = master\nandroid.accept_sdk_license = True\n'
+          fix = '\nrequirements = python3,kivy\nandroid.api = 34\nandroid.minapi = 21\nandroid.ndk = 25b\nandroid.sdk = 34\nandroid.build_tools = 34.0.0\nandroid.build_tools_version = 34.0.0\np4a.branch = master\nandroid.accept_sdk_license = True\n'
+          txt = txt.replace('[buildozer]', fix + '\n[buildozer]')
           open('buildozer.spec','w').write(txt)
           "
           cat buildozer.spec
